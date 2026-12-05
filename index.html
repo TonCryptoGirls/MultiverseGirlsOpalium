@@ -52,16 +52,16 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/MGOBildOnline.loader.js";
+      var loaderUrl = buildUrl + "/ce19d074fbd3500c90b117d8480d9dca.loader.js";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/MGOBildOnline.data.unityweb",
-        frameworkUrl: buildUrl + "/MGOBildOnline.framework.js.unityweb",
-        codeUrl: buildUrl + "/MGOBildOnline.wasm.unityweb",
+        dataUrl: buildUrl + "/eaddb3916cc351dcc3b361113f52f558.data.unityweb",
+        frameworkUrl: buildUrl + "/ac7541c872cd4bbc5fc3b76f36dd6c29.framework.js.unityweb",
+        codeUrl: buildUrl + "/f6f4456fe3fd2a7667d3fd846b9fbbcb.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Koriem",
         productName: "Multiverse Girls Opalium",
-        productVersion: "2.0.3",
+        productVersion: "2.0.4",
         showBanner: unityShowBanner,
         // errorHandler: function(err, url, line) {
         //    alert("error " + err + " occurred at line " + line);
@@ -97,7 +97,9 @@
         document.querySelector("#unity-container").className = "unity-mobile";
         canvas.className = "unity-mobile";
 
-        config.devicePixelRatio = 0.7;
+        // To lower canvas resolution on mobile devices to gain some
+        // performance, uncomment the following line:
+        // config.devicePixelRatio = 1;
 
 
       } else {

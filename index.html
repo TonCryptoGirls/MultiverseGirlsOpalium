@@ -6,20 +6,63 @@
     <title>Unity Web Player | Multiverse Girls Opalium</title>
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
     <link rel="stylesheet" href="TemplateData/style.css">
+    <style>
+      #opalium-debug {
+        display: none;
+        position: fixed;
+        z-index: 999999;
+        left: 6px;
+        right: 6px;
+        top: 6px;
+        max-height: 48vh;
+        overflow: auto;
+        padding: 8px;
+        border: 2px solid #65ff9a;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.92);
+        color: #d7ffe3;
+        font: 11px/1.35 monospace;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      #opalium-debug-controls {
+        position: sticky;
+        top: 0;
+        margin-bottom: 6px;
+        padding-bottom: 5px;
+        background: #000;
+      }
+
+      #opalium-debug button {
+        margin-right: 5px;
+        padding: 5px 8px;
+        border: 1px solid #65ff9a;
+        border-radius: 4px;
+        background: #173c24;
+        color: white;
+      }
+    </style>
   </head>
   <body>
+    <div id="opalium-debug">
+      <div id="opalium-debug-controls">
+        OPALIUM WEBGL DEBUG
+        <button id="opalium-copy-debug" type="button">Копировать</button>
+        <button id="opalium-clear-debug" type="button">Очистить</button>
+      </div>
+      <div id="opalium-debug-output"></div>
+    </div>
+
     <div id="unity-container" class="unity-desktop">
       <canvas id="unity-canvas" width="1080" height="1920" tabindex="-1"></canvas>
-
       <div id="unity-loading-bar">
         <div id="unity-logo"></div>
         <div id="unity-progress-bar-empty">
           <div id="unity-progress-bar-full"></div>
         </div>
       </div>
-
       <div id="unity-warning"></div>
-
       <div id="unity-footer">
         <div id="unity-logo-title-footer"></div>
         <div id="unity-fullscreen-button"></div>
@@ -28,17 +71,152 @@
     </div>
 
     <script>
+      var DEBUG_MODE = new URLSearchParams(window.location.search).get("debug") === "1";
+      var DEBUG_STORAGE_KEY = "opalium-webgl-debug-v1";
+      var debugLines = [];
+      var debugPanel = document.querySelector("#opalium-debug");
+      var debugOutput = document.querySelector("#opalium-debug-output");
+
+      function stringifyDebugValue(value) {
+        if (value instanceof Error) {
+          return value.name + ": " + value.message + "\n" + (value.stack || "");
+        }
+
+        if (typeof value === "string") return value;
+
+        try {
+          return JSON.stringify(value);
+        } catch (error) {
+          return String(value);
+        }
+      }
+
+      function saveDebugLog() {
+        try {
+          localStorage.setItem(DEBUG_STORAGE_KEY, debugLines.slice(-160).join("\n"));
+        } catch (error) {
+          // Safari can deny storage in private mode. The visible log still works.
+        }
+      }
+
+      function renderDebugLog() {
+        if (!DEBUG_MODE) return;
+        debugOutput.textContent = debugLines.slice(-160).join("\n");
+        debugPanel.scrollTop = debugPanel.scrollHeight;
+      }
+
+      function debugLog(label, value) {
+        if (!DEBUG_MODE) return;
+
+        var time = new Date().toISOString().substring(11, 23);
+        var line = time + "  " + label;
+
+        if (typeof value !== "undefined") {
+          line += "  " + stringifyDebugValue(value);
+        }
+
+        debugLines.push(line);
+        debugLines = debugLines.slice(-160);
+        saveDebugLog();
+        renderDebugLog();
+      }
+
+      if (DEBUG_MODE) {
+        debugPanel.style.display = "block";
+
+        try {
+          var previousLog = localStorage.getItem(DEBUG_STORAGE_KEY);
+          if (previousLog) {
+            debugLines = previousLog.split("\n").slice(-100);
+            debugLines.push("---------- NEW PAGE LOAD ----------");
+          }
+        } catch (error) {
+          debugLines.push("Storage unavailable: " + error);
+        }
+
+        document.querySelector("#opalium-copy-debug").onclick = function () {
+          var text = debugLines.join("\n");
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              debugLog("DEBUG LOG COPIED");
+            });
+          } else {
+            debugLog("Clipboard API unavailable; make screenshots instead");
+          }
+        };
+
+        document.querySelector("#opalium-clear-debug").onclick = function () {
+          debugLines = [];
+          saveDebugLog();
+          renderDebugLog();
+        };
+
+        window.addEventListener("error", function (event) {
+          debugLog("WINDOW ERROR", {
+            message: event.message || "",
+            file: event.filename || "",
+            line: event.lineno || 0,
+            column: event.colno || 0,
+            error: event.error ? stringifyDebugValue(event.error) : ""
+          });
+        });
+
+        window.addEventListener("unhandledrejection", function (event) {
+          debugLog("UNHANDLED PROMISE", event.reason || "No rejection reason");
+        });
+
+        debugLog("USER AGENT", navigator.userAgent);
+        debugLog("PLATFORM", navigator.platform || "unknown");
+        debugLog("DEVICE PIXEL RATIO", window.devicePixelRatio);
+        debugLog("CPU CORES", navigator.hardwareConcurrency || "N/A");
+        debugLog("DEVICE MEMORY", navigator.deviceMemory || "N/A on Safari");
+
+        if (navigator.storage && navigator.storage.estimate) {
+          navigator.storage.estimate().then(function (estimate) {
+            debugLog("STORAGE ESTIMATE", estimate);
+          });
+        }
+
+        (function probeWebGL() {
+          var probeCanvas = document.createElement("canvas");
+          var gl = probeCanvas.getContext("webgl2", {
+            alpha: true,
+            antialias: false,
+            depth: false,
+            stencil: false
+          });
+
+          if (!gl) {
+            debugLog("WEBGL2", "NOT AVAILABLE");
+            return;
+          }
+
+          debugLog("WEBGL2", "AVAILABLE");
+          debugLog("ETC EXTENSION", !!gl.getExtension("WEBGL_compressed_texture_etc"));
+          debugLog("ASTC EXTENSION", !!gl.getExtension("WEBGL_compressed_texture_astc"));
+          debugLog("S3TC EXTENSION", !!gl.getExtension("WEBGL_compressed_texture_s3tc"));
+
+          var debugRenderer = gl.getExtension("WEBGL_debug_renderer_info");
+          if (debugRenderer) {
+            debugLog("GPU", gl.getParameter(debugRenderer.UNMASKED_RENDERER_WEBGL));
+          }
+
+          var loseContext = gl.getExtension("WEBGL_lose_context");
+          if (loseContext) loseContext.loseContext();
+        })();
+      }
+
       var canvas = document.querySelector("#unity-canvas");
       var unityInstance = null;
       var unityIsQuitting = false;
+      var lastReportedProgress = -1;
 
       function unityShowBanner(message, type) {
         var warningBanner = document.querySelector("#unity-warning");
 
         function updateBannerVisibility() {
-          warningBanner.style.display = warningBanner.children.length
-            ? "block"
-            : "none";
+          warningBanner.style.display = warningBanner.children.length ? "block" : "none";
         }
 
         var div = document.createElement("div");
@@ -53,13 +231,12 @@
           }
 
           setTimeout(function () {
-            if (div.parentNode === warningBanner) {
-              warningBanner.removeChild(div);
-            }
+            if (div.parentNode === warningBanner) warningBanner.removeChild(div);
             updateBannerVisibility();
           }, 5000);
         }
 
+        debugLog("UNITY BANNER " + type, message);
         updateBannerVisibility();
       }
 
@@ -81,11 +258,8 @@
       if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
         var meta = document.createElement("meta");
         meta.name = "viewport";
-        meta.content =
-          "width=device-width, height=device-height, initial-scale=1.0, " +
-          "user-scalable=no, shrink-to-fit=yes";
+        meta.content = "width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes";
         document.getElementsByTagName("head")[0].appendChild(meta);
-
         document.querySelector("#unity-container").className = "unity-mobile";
         canvas.className = "unity-mobile";
         config.devicePixelRatio = 0.7;
@@ -94,82 +268,95 @@
         canvas.style.height = "1920px";
       }
 
+      debugLog("CONFIG DPR", config.devicePixelRatio || "browser default");
+
       function shutdownUnity() {
         if (!unityInstance || unityIsQuitting) {
+          debugLog("UNITY QUIT SKIPPED", unityInstance ? "already quitting" : "no instance");
           return Promise.resolve();
         }
 
         unityIsQuitting = true;
-
         var instance = unityInstance;
         unityInstance = null;
+        debugLog("UNITY QUIT START");
 
         return instance.Quit()
           .then(function () {
-            console.log("Unity instance closed correctly.");
+            debugLog("UNITY QUIT COMPLETE");
           })
           .catch(function (error) {
-            console.warn("Unity Quit failed:", error);
+            debugLog("UNITY QUIT ERROR", error);
           });
       }
 
       window.restartUnityGame = function () {
         return shutdownUnity().then(function () {
+          debugLog("RELOADING AFTER QUIT");
           window.location.reload();
         });
       };
 
-      window.addEventListener("pagehide", function () {
+      window.addEventListener("pagehide", function (event) {
+        debugLog("PAGEHIDE", { persisted: event.persisted });
         shutdownUnity();
       });
 
       window.addEventListener("beforeunload", function () {
+        debugLog("BEFOREUNLOAD");
         shutdownUnity();
       });
 
-      canvas.addEventListener(
-        "webglcontextlost",
-        function (event) {
-          console.error("Unity WebGL context was lost.", event);
-        },
-        false
-      );
+      canvas.addEventListener("webglcontextlost", function (event) {
+        debugLog("UNITY WEBGL CONTEXT LOST", {
+          statusMessage: event.statusMessage || ""
+        });
+      }, false);
+
+      canvas.addEventListener("webglcontextrestored", function () {
+        debugLog("UNITY WEBGL CONTEXT RESTORED");
+      }, false);
 
       document.querySelector("#unity-loading-bar").style.display = "block";
-
       var script = document.createElement("script");
       script.src = loaderUrl;
+      debugLog("LOADER REQUEST", loaderUrl);
 
       script.onload = function () {
+        debugLog("LOADER SCRIPT LOADED");
+        debugLog("CREATE UNITY START");
+
         createUnityInstance(canvas, config, function (progress) {
-          document.querySelector("#unity-progress-bar-full").style.width =
-            100 * progress + "%";
+          document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
+
+          var percent = Math.floor(progress * 100);
+          if (percent >= lastReportedProgress + 10 || percent === 100) {
+            lastReportedProgress = percent;
+            debugLog("LOAD PROGRESS", percent + "%");
+          }
         })
           .then(function (instance) {
             unityInstance = instance;
             unityIsQuitting = false;
-
+            debugLog("UNITY INSTANCE READY");
             document.querySelector("#unity-loading-bar").style.display = "none";
 
             document.querySelector("#unity-fullscreen-button").onclick = function () {
-              if (unityInstance) {
-                unityInstance.SetFullscreen(1);
-              }
+              if (unityInstance) unityInstance.SetFullscreen(1);
             };
           })
           .catch(function (error) {
-            var message =
-              error && error.message
-                ? error.message
-                : String(error || "Неизвестная ошибка запуска Unity");
+            var message = error && error.message
+              ? error.message
+              : String(error || "Неизвестная ошибка запуска Unity");
 
-            console.error("Unity startup error:", error);
+            debugLog("UNITY STARTUP REJECTED", error || message);
             unityShowBanner(message, "error");
           });
       };
 
       script.onerror = function (error) {
-        console.error("Unity loader could not be loaded:", error);
+        debugLog("LOADER SCRIPT ERROR", error);
         unityShowBanner("Не удалось загрузить Unity loader.", "error");
       };
 

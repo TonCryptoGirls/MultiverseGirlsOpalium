@@ -1,7 +1,9 @@
+```html
 <!DOCTYPE html>
 <html lang="en-us">
 <head>
   <meta charset="utf-8">
+
   <meta
     name="viewport"
     content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes"
@@ -31,9 +33,9 @@
 
     #unity-container {
       position: fixed;
+      inset: 0;
       width: 100%;
       height: 100%;
-      inset: 0;
     }
 
     #unity-canvas {
@@ -45,17 +47,17 @@
 
     #unity-loading-bar {
       position: absolute;
-      left: 50%;
       top: 50%;
+      left: 50%;
       transform: translate(-50%, -50%);
     }
 
     #unity-warning {
       position: absolute;
-      left: 10%;
       top: 5%;
-      width: 80%;
+      left: 10%;
       z-index: 100;
+      width: 80%;
     }
   </style>
 </head>
@@ -128,25 +130,25 @@
     const buildUrl = "Build";
 
     const loaderUrl =
-      buildUrl + "/59ea88cd2a22034b3c7a8fe1606c27f8.loader.js";
+      buildUrl + "/07d87403a9a2fbf4158f7085334cedae.loader.js";
 
     const config = {
       arguments: [],
 
       dataUrl:
-        buildUrl + "/b5ccf65dd4490bf948a9c16322438786.data",
+        buildUrl + "/bf7833c883677542a6a306f69a8a4767.data",
 
       frameworkUrl:
         buildUrl + "/f04586243f51c9d1068ca54fd2e73463.framework.js",
 
       codeUrl:
-        buildUrl + "/8370b6083e906e915521213ea128c41a.wasm",
+        buildUrl + "/9cf0e40752edc6253caa08ab27726460.wasm",
 
       streamingAssetsUrl: "StreamingAssets",
 
       companyName: "Koriem",
       productName: "Multiverse Girls Opalium",
-      productVersion: "2.0.12",
+      productVersion: "2.0.13",
 
       devicePixelRatio: isMobile
         ? 0.7
@@ -177,6 +179,7 @@
               : String(error || "Unknown Unity startup error");
 
           console.error("[Unity startup error]", error);
+
           unityShowBanner(
             "Unity startup error: " + errorMessage,
             "error"

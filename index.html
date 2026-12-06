@@ -58,10 +58,138 @@
       z-index: 100;
       width: 80%;
     }
+
+    /* ===== МОБИЛЬНЫЙ ОТЛАДЧИК ===== */
+    #debug-toggle {
+      position: fixed;
+      top: 8px;
+      right: 8px;
+      z-index: 10000;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      font-size: 20px;
+      font-weight: bold;
+      font-family: monospace;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    }
+
+    #debug-toggle.has-error {
+      background: #b00020;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+
+    #debug-panel {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      background: rgba(10, 10, 15, 0.96);
+      color: #d0ffd0;
+      font-family: ui-monospace, "Courier New", monospace;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    #debug-panel.open {
+      display: flex;
+    }
+
+    #debug-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      background: #1a1a22;
+      border-bottom: 1px solid #333;
+      flex: 0 0 auto;
+    }
+
+    #debug-header span {
+      color: #fff;
+      font-weight: bold;
+      flex: 1;
+      font-size: 13px;
+    }
+
+    #debug-header button {
+      background: #333;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #debug-header button:active {
+      background: #555;
+    }
+
+    #debug-log {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 8px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    #debug-log .log-line {
+      padding: 3px 4px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    #debug-log .log-error {
+      color: #ff8888;
+      background: rgba(176, 0, 32, 0.18);
+    }
+
+    #debug-log .log-warn {
+      color: #ffd27f;
+      background: rgba(163, 107, 0, 0.18);
+    }
+
+    #debug-log .log-info {
+      color: #9fd8ff;
+    }
+
+    #debug-log .log-time {
+      color: #888;
+      margin-right: 4px;
+    }
   </style>
 </head>
 
 <body>
+  <!-- ===== МОБИЛЬНЫЙ ОТЛАДЧИК ===== -->
+  <button id="debug-toggle" type="button" aria-label="Toggle debug console">🐞</button>
+
+  <div id="debug-panel" role="dialog" aria-label="Debug console">
+    <div id="debug-header">
+      <span>Debug Console</span>
+      <button id="debug-copy" type="button">Copy</button>
+      <button id="debug-clear" type="button">Clear</button>
+      <button id="debug-close" type="button">✕</button>
+    </div>
+    <div id="debug-log"></div>
+  </div>
+
   <div id="unity-container">
     <canvas
       id="unity-canvas"
@@ -82,6 +210,150 @@
   </div>
 
   <script>
+    /* =========================================================
+       1) МОБИЛЬНЫЙ ОТЛАДЧИК (перехват console + ошибок)
+       ========================================================= */
+    (function initDebugConsole() {
+      const toggleBtn = document.getElementById("debug-toggle");
+      const panel = document.getElementById("debug-panel");
+      const logEl = document.getElementById("debug-log");
+      const closeBtn = document.getElementById("debug-close");
+      const clearBtn = document.getElementById("debug-clear");
+      const copyBtn = document.getElementById("debug-copy");
+
+      const MAX_LINES = 400;
+      const rawLog = [];
+
+      function pad(n) { return n < 10 ? "0" + n : "" + n; }
+
+      function timestamp() {
+        const d = new Date();
+        return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+      }
+
+      function addLine(text, level) {
+        level = level || "log";
+        const line = "[" + timestamp() + "] " + text;
+        rawLog.push(line);
+
+        const div = document.createElement("div");
+        div.className = "log-line";
+        if (level === "error") div.className += " log-error";
+        else if (level === "warn") div.className += " log-warn";
+        else if (level === "info") div.className += " log-info";
+
+        const timeSpan = document.createElement("span");
+        timeSpan.className = "log-time";
+        timeSpan.textContent = "[" + timestamp() + "]";
+
+        const textSpan = document.createElement("span");
+        textSpan.textContent = " " + text;
+
+        div.appendChild(timeSpan);
+        div.appendChild(textSpan);
+        logEl.appendChild(div);
+
+        // автоскролл вниз
+        logEl.scrollTop = logEl.scrollHeight;
+
+        // ограничение количества строк
+        while (logEl.children.length > MAX_LINES) {
+          logEl.removeChild(logEl.firstChild);
+        }
+
+        // индикация ошибки на кнопке
+        if (level === "error") {
+          toggleBtn.classList.add("has-error");
+        }
+      }
+
+      function formatArg(arg) {
+        if (arg === null) return "null";
+        if (arg === undefined) return "undefined";
+        if (typeof arg === "string") return arg;
+        if (typeof arg === "number" || typeof arg === "boolean") return String(arg);
+        if (arg instanceof Error) {
+          return (arg.name || "Error") + ": " + arg.message +
+            (arg.stack ? "\n" + arg.stack : "");
+        }
+        try {
+          return JSON.stringify(arg, (k, v) => {
+            if (v instanceof Error) return v.message;
+            return v;
+          });
+        } catch (e) {
+          return String(arg);
+        }
+      }
+
+      // перехват console.*
+      ["log", "info", "warn", "error"].forEach(function (method) {
+        const original = console[method];
+        console[method] = function () {
+          const args = Array.prototype.slice.call(arguments).map(formatArg);
+          addLine(args.join(" "), method);
+          if (original) original.apply(console, arguments);
+        };
+      });
+
+      // глобальные ошибки
+      window.addEventListener("error", function (e) {
+        const msg = e.message || "Unknown error";
+        const src = e.filename ? " @ " + e.filename + ":" + e.lineno + ":" + e.colno : "";
+        addLine(msg + src, "error");
+      });
+
+      // необработанные промисы
+      window.addEventListener("unhandledrejection", function (e) {
+        addLine("Unhandled Promise Rejection: " + formatArg(e.reason), "error");
+      });
+
+      // кнопки
+      toggleBtn.addEventListener("click", function () {
+        panel.classList.toggle("open");
+      });
+
+      closeBtn.addEventListener("click", function () {
+        panel.classList.remove("open");
+      });
+
+      clearBtn.addEventListener("click", function () {
+        logEl.innerHTML = "";
+        rawLog.length = 0;
+        toggleBtn.classList.remove("has-error");
+      });
+
+      copyBtn.addEventListener("click", function () {
+        const text = rawLog.join("\n");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            copyBtn.textContent = "✓";
+            setTimeout(function () { copyBtn.textContent = "Copy"; }, 1200);
+          }).catch(function () {
+            copyBtn.textContent = "✗";
+            setTimeout(function () { copyBtn.textContent = "Copy"; }, 1200);
+          });
+        } else {
+          // fallback
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); copyBtn.textContent = "✓"; }
+          catch (e) { copyBtn.textContent = "✗"; }
+          document.body.removeChild(ta);
+          setTimeout(function () { copyBtn.textContent = "Copy"; }, 1200);
+        }
+      });
+
+      addLine("Debug console ready", "info");
+    })();
+
+    /* =========================================================
+       2) Unity loader (оригинальная логика + workerUrl)
+       ========================================================= */
     const container = document.querySelector("#unity-container");
     const canvas = document.querySelector("#unity-canvas");
     const loadingBar = document.querySelector("#unity-loading-bar");
@@ -137,7 +409,7 @@
       dataUrl:
         buildUrl + "/bf7833c883677542a6a306f69a8a4767.data",
 
-      // 👇 ДОБАВЛЕНО: workerUrl дублирует dataUrl — фикс бага повторного запуска
+      // 👇 фикс бага повторного запуска
       workerUrl:
         buildUrl + "/bf7833c883677542a6a306f69a8a4767.data",
 
@@ -162,16 +434,21 @@
       showBanner: unityShowBanner
     };
 
+    console.log("[Unity] loaderUrl:", loaderUrl);
+    console.log("[Unity] config:", config);
+
     loadingBar.style.display = "block";
 
     const loaderScript = document.createElement("script");
     loaderScript.src = loaderUrl;
 
     loaderScript.onload = () => {
+      console.log("[Unity] loader.js загружен, вызываем createUnityInstance");
       createUnityInstance(canvas, config, progress => {
         progressBarFull.style.width = (progress * 100) + "%";
       })
         .then(unityInstance => {
+          console.log("[Unity] instance создан успешно");
           loadingBar.style.display = "none";
           window.unityInstance = unityInstance;
         })
@@ -194,6 +471,8 @@
 
     loaderScript.onerror = () => {
       loadingBar.style.display = "none";
+
+      console.error("[Unity] Не удалось загрузить loader.js:", loaderUrl);
 
       unityShowBanner(
         "Не удалось загрузить Unity Loader: " + loaderUrl,

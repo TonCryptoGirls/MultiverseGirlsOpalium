@@ -1,486 +1,98 @@
 <!DOCTYPE html>
 <html lang="en-us">
-<head>
-  <meta charset="utf-8">
-
-  <meta
-    name="viewport"
-    content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes"
-  >
-
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta http-equiv="Pragma" content="no-cache">
-  <meta http-equiv="Expires" content="0">
-
-  <title>Multiverse Girls: Opalium</title>
-
-  <link rel="shortcut icon" href="TemplateData/favicon.ico">
-  <link rel="stylesheet" href="TemplateData/style.css">
-  <link rel="manifest" href="manifest.webmanifest">
-
-  <style>
-    html,
-    body {
-      width: 100%;
-      height: 100%;
-      margin: 0;
-      padding: 0;
-      overflow: hidden;
-      background: #210b2c;
-    }
-
-    #unity-container {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
-
-    #unity-canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      background: #210b2c;
-    }
-
-    #unity-loading-bar {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-    }
-
-    #unity-warning {
-      position: absolute;
-      top: 5%;
-      left: 10%;
-      z-index: 100;
-      width: 80%;
-    }
-
-    /* ===== МОБИЛЬНЫЙ ОТЛАДЧИК ===== */
-    #debug-toggle {
-      position: fixed;
-      top: 8px;
-      right: 8px;
-      z-index: 10000;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      border: none;
-      background: rgba(0, 0, 0, 0.65);
-      color: #fff;
-      font-size: 20px;
-      font-weight: bold;
-      font-family: monospace;
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.5);
-    }
-
-    #debug-toggle.has-error {
-      background: #b00020;
-      animation: pulse 1.2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.12); }
-    }
-
-    #debug-panel {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: none;
-      flex-direction: column;
-      background: rgba(10, 10, 15, 0.96);
-      color: #d0ffd0;
-      font-family: ui-monospace, "Courier New", monospace;
-      font-size: 11px;
-      line-height: 1.4;
-    }
-
-    #debug-panel.open {
-      display: flex;
-    }
-
-    #debug-header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px;
-      background: #1a1a22;
-      border-bottom: 1px solid #333;
-      flex: 0 0 auto;
-    }
-
-    #debug-header span {
-      color: #fff;
-      font-weight: bold;
-      flex: 1;
-      font-size: 13px;
-    }
-
-    #debug-header button {
-      background: #333;
-      color: #fff;
-      border: none;
-      border-radius: 6px;
-      padding: 8px 12px;
-      font-size: 12px;
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    #debug-header button:active {
-      background: #555;
-    }
-
-    #debug-log {
-      flex: 1 1 auto;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding: 8px;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    #debug-log .log-line {
-      padding: 3px 4px;
-      border-bottom: 1px solid rgba(255,255,255,0.05);
-    }
-
-    #debug-log .log-error {
-      color: #ff8888;
-      background: rgba(176, 0, 32, 0.18);
-    }
-
-    #debug-log .log-warn {
-      color: #ffd27f;
-      background: rgba(163, 107, 0, 0.18);
-    }
-
-    #debug-log .log-info {
-      color: #9fd8ff;
-    }
-
-    #debug-log .log-time {
-      color: #888;
-      margin-right: 4px;
-    }
-  </style>
-</head>
-
-<body>
-  <!-- ===== МОБИЛЬНЫЙ ОТЛАДЧИК ===== -->
-  <button id="debug-toggle" type="button" aria-label="Toggle debug console">🐞</button>
-
-  <div id="debug-panel" role="dialog" aria-label="Debug console">
-    <div id="debug-header">
-      <span>Debug Console</span>
-      <button id="debug-copy" type="button">Copy</button>
-      <button id="debug-clear" type="button">Clear</button>
-      <button id="debug-close" type="button">✕</button>
-    </div>
-    <div id="debug-log"></div>
-  </div>
-
-  <div id="unity-container">
-    <canvas
-      id="unity-canvas"
-      width="1080"
-      height="1920"
-      tabindex="-1"
-    ></canvas>
-
-    <div id="unity-loading-bar">
-      <div id="unity-logo"></div>
-
-      <div id="unity-progress-bar-empty">
-        <div id="unity-progress-bar-full"></div>
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Unity Web Player | Multiverse Girls Opalium</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <link rel="stylesheet" href="TemplateData/style.css">
+    <link rel="manifest" href="manifest.webmanifest">
+  </head>
+  <body>
+    <div id="unity-container">
+      <canvas id="unity-canvas" width=1080 height=1920 tabindex="-1"></canvas>
+      <div id="unity-loading-bar">
+        <div id="unity-logo"></div>
+        <div id="unity-progress-bar-empty">
+          <div id="unity-progress-bar-full"></div>
+        </div>
       </div>
+      <div id="unity-warning"> </div>
     </div>
-
-    <div id="unity-warning"></div>
-  </div>
-
-  <script>
-    /* =========================================================
-       1) МОБИЛЬНЫЙ ОТЛАДЧИК (перехват console + ошибок)
-       ========================================================= */
-    (function initDebugConsole() {
-      const toggleBtn = document.getElementById("debug-toggle");
-      const panel = document.getElementById("debug-panel");
-      const logEl = document.getElementById("debug-log");
-      const closeBtn = document.getElementById("debug-close");
-      const clearBtn = document.getElementById("debug-clear");
-      const copyBtn = document.getElementById("debug-copy");
-
-      const MAX_LINES = 400;
-      const rawLog = [];
-
-      function pad(n) { return n < 10 ? "0" + n : "" + n; }
-
-      function timestamp() {
-        const d = new Date();
-        return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
-      }
-
-      function addLine(text, level) {
-        level = level || "log";
-        const line = "[" + timestamp() + "] " + text;
-        rawLog.push(line);
-
-        const div = document.createElement("div");
-        div.className = "log-line";
-        if (level === "error") div.className += " log-error";
-        else if (level === "warn") div.className += " log-warn";
-        else if (level === "info") div.className += " log-info";
-
-        const timeSpan = document.createElement("span");
-        timeSpan.className = "log-time";
-        timeSpan.textContent = "[" + timestamp() + "]";
-
-        const textSpan = document.createElement("span");
-        textSpan.textContent = " " + text;
-
-        div.appendChild(timeSpan);
-        div.appendChild(textSpan);
-        logEl.appendChild(div);
-
-        // автоскролл вниз
-        logEl.scrollTop = logEl.scrollHeight;
-
-        // ограничение количества строк
-        while (logEl.children.length > MAX_LINES) {
-          logEl.removeChild(logEl.firstChild);
-        }
-
-        // индикация ошибки на кнопке
-        if (level === "error") {
-          toggleBtn.classList.add("has-error");
-        }
-      }
-
-      function formatArg(arg) {
-        if (arg === null) return "null";
-        if (arg === undefined) return "undefined";
-        if (typeof arg === "string") return arg;
-        if (typeof arg === "number" || typeof arg === "boolean") return String(arg);
-        if (arg instanceof Error) {
-          return (arg.name || "Error") + ": " + arg.message +
-            (arg.stack ? "\n" + arg.stack : "");
-        }
-        try {
-          return JSON.stringify(arg, (k, v) => {
-            if (v instanceof Error) return v.message;
-            return v;
-          });
-        } catch (e) {
-          return String(arg);
-        }
-      }
-
-      // перехват console.*
-      ["log", "info", "warn", "error"].forEach(function (method) {
-        const original = console[method];
-        console[method] = function () {
-          const args = Array.prototype.slice.call(arguments).map(formatArg);
-          addLine(args.join(" "), method);
-          if (original) original.apply(console, arguments);
-        };
-      });
-
-      // глобальные ошибки
-      window.addEventListener("error", function (e) {
-        const msg = e.message || "Unknown error";
-        const src = e.filename ? " @ " + e.filename + ":" + e.lineno + ":" + e.colno : "";
-        addLine(msg + src, "error");
-      });
-
-      // необработанные промисы
-      window.addEventListener("unhandledrejection", function (e) {
-        addLine("Unhandled Promise Rejection: " + formatArg(e.reason), "error");
-      });
-
-      // кнопки
-      toggleBtn.addEventListener("click", function () {
-        panel.classList.toggle("open");
-      });
-
-      closeBtn.addEventListener("click", function () {
-        panel.classList.remove("open");
-      });
-
-      clearBtn.addEventListener("click", function () {
-        logEl.innerHTML = "";
-        rawLog.length = 0;
-        toggleBtn.classList.remove("has-error");
-      });
-
-      copyBtn.addEventListener("click", function () {
-        const text = rawLog.join("\n");
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(function () {
-            copyBtn.textContent = "✓";
-            setTimeout(function () { copyBtn.textContent = "Copy"; }, 1200);
-          }).catch(function () {
-            copyBtn.textContent = "✗";
-            setTimeout(function () { copyBtn.textContent = "Copy"; }, 1200);
-          });
-        } else {
-          // fallback
-          const ta = document.createElement("textarea");
-          ta.value = text;
-          ta.style.position = "fixed";
-          ta.style.opacity = "0";
-          document.body.appendChild(ta);
-          ta.select();
-          try { document.execCommand("copy"); copyBtn.textContent = "✓"; }
-          catch (e) { copyBtn.textContent = "✗"; }
-          document.body.removeChild(ta);
-          setTimeout(function () { copyBtn.textContent = "Copy"; }, 1200);
+    <script>
+      window.addEventListener("load", function () {
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.register("ServiceWorker.js");
         }
       });
 
-      addLine("Debug console ready", "info");
-    })();
+      var container = document.querySelector("#unity-container");
+      var canvas = document.querySelector("#unity-canvas");
+      var loadingBar = document.querySelector("#unity-loading-bar");
+      var progressBarFull = document.querySelector("#unity-progress-bar-full");
+      var warningBanner = document.querySelector("#unity-warning");
 
-    /* =========================================================
-       2) Unity loader (оригинальная логика + workerUrl)
-       ========================================================= */
-    const container = document.querySelector("#unity-container");
-    const canvas = document.querySelector("#unity-canvas");
-    const loadingBar = document.querySelector("#unity-loading-bar");
-    const progressBarFull = document.querySelector("#unity-progress-bar-full");
-    const warningBanner = document.querySelector("#unity-warning");
-
-    function unityShowBanner(message, type) {
-      function updateBannerVisibility() {
-        warningBanner.style.display =
-          warningBanner.children.length > 0 ? "block" : "none";
+      function unityShowBanner(msg, type) {
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+        }
+        var div = document.createElement('div');
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type == 'error') div.style = 'background: red; padding: 10px;';
+        else {
+          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
+          setTimeout(function() {
+            warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        updateBannerVisibility();
       }
 
-      const messageElement = document.createElement("div");
-      messageElement.textContent = message;
-      messageElement.style.padding = "10px";
-      messageElement.style.marginBottom = "5px";
-      messageElement.style.color = "#ffffff";
-      messageElement.style.fontFamily = "Arial, sans-serif";
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/01699cb07beb98dea91dcacfeaa50545.loader.js";
+      
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/fdbe4b92cc9f1a5a4b0ea32d6bb681bf.data",
+        
+        // 👇 ДОБАВЛЕНО: Фикс повторного запуска (workerUrl дублирует dataUrl)
+        workerUrl: buildUrl + "/fdbe4b92cc9f1a5a4b0ea32d6bb681bf.data",
+        
+        frameworkUrl: buildUrl + "/f9e1458ed83494f1dcd5b455c1d55651.framework.js",
+        codeUrl: buildUrl + "/8f26ff8a2eac6deb74dec7febb0533db.wasm",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "Koriem",
+        productName: "Multiverse Girls Opalium",
+        productVersion: "2.0.13",
+        showBanner: unityShowBanner,
+      };
 
-      if (type === "error") {
-        messageElement.style.background = "#b00020";
-      } else if (type === "warning") {
-        messageElement.style.background = "#a36b00";
-      } else {
-        messageElement.style.background = "#202020";
+      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        // Mobile device style: fill the whole browser client area with the game canvas:
+        var meta = document.createElement('meta');
+        meta.name = 'viewport';
+        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
+        document.getElementsByTagName('head')[0].appendChild(meta);
       }
 
-      warningBanner.appendChild(messageElement);
-      updateBannerVisibility();
+      loadingBar.style.display = "block";
 
-      if (type !== "error") {
-        setTimeout(() => {
-          if (messageElement.parentNode === warningBanner) {
-            warningBanner.removeChild(messageElement);
-          }
-
-          updateBannerVisibility();
-        }, 5000);
-      }
-    }
-
-    const isMobile =
-      /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-
-    const buildUrl = "Build";
-
-    const loaderUrl =
-      buildUrl + "/07d87403a9a2fbf4158f7085334cedae.loader.js";
-
-    const config = {
-      arguments: [],
-
-      dataUrl:
-        buildUrl + "/bf7833c883677542a6a306f69a8a4767.data",
-
-      // 👇 фикс бага повторного запуска
-      workerUrl:
-        buildUrl + "/bf7833c883677542a6a306f69a8a4767.data",
-
-      frameworkUrl:
-        buildUrl + "/f04586243f51c9d1068ca54fd2e73463.framework.js",
-
-      codeUrl:
-        buildUrl + "/9cf0e40752edc6253caa08ab27726460.wasm",
-
-      streamingAssetsUrl: "StreamingAssets",
-
-      companyName: "Koriem",
-      productName: "Multiverse Girls Opalium",
-      productVersion: "2.0.13",
-
-      devicePixelRatio: isMobile
-        ? 0.7
-        : window.devicePixelRatio,
-
-      autoSyncPersistentDataPath: true,
-
-      showBanner: unityShowBanner
-    };
-
-    console.log("[Unity] loaderUrl:", loaderUrl);
-    console.log("[Unity] config:", config);
-
-    loadingBar.style.display = "block";
-
-    const loaderScript = document.createElement("script");
-    loaderScript.src = loaderUrl;
-
-    loaderScript.onload = () => {
-      console.log("[Unity] loader.js загружен, вызываем createUnityInstance");
-      createUnityInstance(canvas, config, progress => {
-        progressBarFull.style.width = (progress * 100) + "%";
-      })
-        .then(unityInstance => {
-          console.log("[Unity] instance создан успешно");
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = () => {
+        createUnityInstance(canvas, config, (progress) => {
+          progressBarFull.style.width = 100 * progress + "%";
+        }).then((unityInstance) => {
           loadingBar.style.display = "none";
           window.unityInstance = unityInstance;
-        })
-        .catch(error => {
-          loadingBar.style.display = "none";
-
-          const errorMessage =
-            error && error.message
-              ? error.message
-              : String(error || "Unknown Unity startup error");
-
-          console.error("[Unity startup error]", error);
-
-          unityShowBanner(
-            "Unity startup error: " + errorMessage,
-            "error"
-          );
+        }).catch((message) => {
+          alert(message);
+          console.error("[Unity error]", message);
         });
-    };
-
-    loaderScript.onerror = () => {
-      loadingBar.style.display = "none";
-
-      console.error("[Unity] Не удалось загрузить loader.js:", loaderUrl);
-
-      unityShowBanner(
-        "Не удалось загрузить Unity Loader: " + loaderUrl,
-        "error"
-      );
-    };
-
-    document.body.appendChild(loaderScript);
-  </script>
-</body>
+      };
+      document.body.appendChild(script);
+    </script>
+  </body>
 </html>

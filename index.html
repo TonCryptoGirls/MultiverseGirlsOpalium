@@ -7,7 +7,6 @@
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
     <link rel="stylesheet" href="TemplateData/style.css">
     <link rel="manifest" href="manifest.webmanifest">
-  <script src="TemplateData/profiler.js"></script>
   </head>
   <body>
     <div id="unity-container">
@@ -58,12 +57,12 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/5bda0c5665bb3b088c09ac7c2431d4c3.loader.js";
+      var loaderUrl = buildUrl + "/c6c5c03df45abda7baed54c848a62c94.loader.js";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/5a3111992f051acb6c8bf77054e58d86.data",
-        frameworkUrl: buildUrl + "/c9e31b24e968b33c8d01afa1c9dee778.framework.js",
-        codeUrl: buildUrl + "/4959edff12b62fca4d01398692fe11d8.wasm",
+        dataUrl: buildUrl + "/f38a01be7e80ed6f3ac57a09bdc8794f.data",
+        frameworkUrl: buildUrl + "/9f38e27a8d1f11b87649eadbd69257c6.framework.js",
+        codeUrl: buildUrl + "/fb7976ada08ffc7b4fc40c96662404c8.wasm",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Koriem",
         productName: "Multiverse Girls Opalium",
@@ -102,11 +101,6 @@
           progressBarFull.style.width = 100 * progress + "%";
         }).then((unityInstance) => {
           loadingBar.style.display = "none";
-          var profile = unityProfiler.createButton(unityInstance);
-          profile.style.position = 'fixed';
-          profile.style.bottom = '5px';
-          profile.style.left = '5px';
-          document.body.appendChild(profile);
         }).catch((message) => {
           alert(message);
         });
